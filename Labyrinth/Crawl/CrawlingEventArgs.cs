@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Labyrinth.Crawl
+{
+    public class CrawlingEventArgs(int x, int y, Direction direction) : EventArgs
+    {
+        public int X { get; } = x;
+        public int Y { get; } = y;
+        public Direction Direction { get; } = direction;
+    }
+
+}

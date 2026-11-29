@@ -44,4 +44,27 @@ public class ExplorerTest
         Assert.That(result, Is.False);
         Assert.That(crawler.Y, Is.EqualTo(1));
     }
+
+    [Test]
+    public void GetOutRaisesDirectionThenPositionEvents()
+    {
+        var laby = new Labyrinth.Labyrinth(new AsciiParser("""
+        +---+
+        |x  |
+        +---+
+        """));
+        var explorer = new Explorer(laby.NewCrawler(), new ScriptedRandom(2, 0)); // droite, puis marche
+        var directions = new List<CrawlingEventArgs>();
+        var positions = new List<CrawlingEventArgs>();
+        explorer.DirectionChanged += (_, e) => directions.Add(e);
+        explorer.PositionChanged += (_, e) => positions.Add(e);
+
+        explorer.GetOut(2);
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(directions, Has.Count.EqualTo(1));
+        Assert.That(directions[0].Direction, Is.EqualTo(Direction.East));
+        Assert.That(positions, Has.Count.EqualTo(1));
+        Assert.That((positions[0].X, positions[0].Y), Is.EqualTo((2, 1)));
+    }
 }

@@ -14,6 +14,9 @@ namespace Labyrinth.Crawl
     {
         private readonly Random _rng = rng ?? new Random();
 
+        public event EventHandler<CrawlingEventArgs>? PositionChanged;
+        public event EventHandler<CrawlingEventArgs>? DirectionChanged;
+
         /// <summary>
         /// Effectue au plus n actions aléatoires (marche ou rotation),
         /// et s'arrête dès qu'une tuile Outside est en face du crawler.
@@ -29,17 +32,18 @@ namespace Labyrinth.Crawl
                 if (choice == 0 && crawler.FacingTile.IsTraversable)
                 {
                     crawler.Walk();
-                }
-                else if (choice == 1)
-                {
-                    crawler.Direction.TurnLeft();
+                    PositionChanged?.Invoke(this, Snapshot());
                 }
                 else
                 {
-                    crawler.Direction.TurnRight();
+                    if (choice == 1) crawler.Direction.TurnLeft();
+                    else crawler.Direction.TurnRight();
+                    DirectionChanged?.Invoke(this, Snapshot());
                 }
             }
             return crawler.FacingTile is Outside;
         }
+        private CrawlingEventArgs Snapshot() => new(crawler.X, crawler.Y, (Direction)crawler.Direction.Clone());
+
     }
 }
