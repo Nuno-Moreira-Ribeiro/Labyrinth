@@ -5,8 +5,7 @@ namespace Labyrinth.Build
 {
     public interface IBuilder
     {
-        static readonly (int, int) InvalidPosition = (-1, -1);
-
-        Tile[,] Build(out (int, int) startPosition);
+        event EventHandler<StartEventArgs>? StartPositionFound;
+        Tile[,] Build();
     }
 }
